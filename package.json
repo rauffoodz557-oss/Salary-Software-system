@@ -1,12 +1,13 @@
 {
-  "name": "rauf-foods-salary-system",
+  "name": "rauf-foods-system",
   "version": "1.0.0",
   "main": "main.js",
   "scripts": {
-    "build": "electron-builder --win --x64 -c.publish=never"
+    "start": "electron .",
+    "package": "electron-packager . \"Rauf Foods System\" --platform=win32 --arch=ia32 --overwrite"
   },
   "devDependencies": {
-    "electron": "28.2.0",
-    "electron-builder": "24.9.1"
+    "electron": "22.3.27",
+    "electron-packager": "^17.1.2"
   }
 }
