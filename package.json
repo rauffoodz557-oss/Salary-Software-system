@@ -4,6 +4,7 @@
   "main": "main.js",
   "scripts": {
     "start": "electron .",
+    "build": "electron-packager . \"Rauf Foods System\" --platform=win32 --arch=ia32 --overwrite",
     "package": "electron-packager . \"Rauf Foods System\" --platform=win32 --arch=ia32 --overwrite"
   },
   "devDependencies": {
