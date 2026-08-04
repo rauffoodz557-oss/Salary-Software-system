@@ -1,4 +1,80 @@
 let currentViewMonth = '';
+
+// -----------------------------------------------------------------
+// Toast Notification (window.alert() کی جگہ استعمال ہوتا ہے)
+// وجہ: بعض EXE بنانے والے ٹولز (پرانا WebView/Browser انجن) میں
+// window.alert() ڈائیلاگ بند ہونے کے بعد پیج خودکار طور پر اوپر
+// (start) پر اسکرول ہو جاتا ہے۔ یہ فنکشن اس مسئلے کو حل کرتا ہے
+// کیونکہ یہ پیج کو بلاک نہیں کرتا اور اسکرول پوزیشن کو نہیں چھیڑتا۔
+// -----------------------------------------------------------------
+function ensureToastContainer() {
+    let container = document.getElementById('toast-container');
+    if (!container) {
+        container = document.createElement('div');
+        container.id = 'toast-container';
+        document.body.appendChild(container);
+    }
+    return container;
+}
+
+function showToast(message, type = 'default', duration = 2800) {
+    const container = ensureToastContainer();
+    const toast = document.createElement('div');
+    toast.className = `toast-message${type === 'success' ? ' toast-success' : ''}${type === 'error' ? ' toast-error' : ''}`;
+    toast.innerText = message;
+    container.appendChild(toast);
+
+    // اگلے فریم میں 'show' کلاس شامل کریں تاکہ transition چلے
+    requestAnimationFrame(() => {
+        requestAnimationFrame(() => toast.classList.add('show'));
+    });
+
+    setTimeout(() => {
+        toast.classList.remove('show');
+        setTimeout(() => toast.remove(), 300);
+    }, duration);
+}
+
+// -----------------------------------------------------------------
+// نمبر ان پٹس کو سینیٹائز کرنے کا فنکشن
+// وجہ: کچھ EXE بنانے والے ٹولز کا پرانا ویب انجن <input type="number">
+// کے ساتھ نمبر پیڈ/کی بورڈ کی 'کیز' درست طریقے سے ریڈ نہیں کرتا۔
+// اس لیے ہم input type="text" استعمال کر کے، JS کے ذریعے صرف
+// ہندسوں (اور ڈیسیمل پوائنٹ) کو اجازت دیتے ہیں - یہ ہر قسم کے
+// براؤزر/ویب ویو میں یکساں اور قابلِ بھروسہ طریقے سے کام کرتا ہے۔
+// -----------------------------------------------------------------
+// اسکرول پوزیشن کو محفوظ رکھنے کا فنکشن
+// وجہ: ٹیبل کو دوبارہ رینڈر کرتے وقت (مثلاً ایڈٹ/ڈیلیٹ کے بعد) کچھ
+// پرانے ویب انجنز میں پیج اوپر (شروع) پر چلا جاتا ہے۔ یہ فنکشن
+// موجودہ اسکرول پوزیشن کو یاد رکھ کر دوبارہ اسی جگہ واپس لے آتا ہے
+// تاکہ اگلے ملازم کی تنخواہ منظم کرنے کے لیے دوبارہ نیچے اسکرول نہ کرنا پڑے۔
+function withScrollPreserved(action) {
+    const scrollY = window.scrollY || window.pageYOffset;
+    action();
+    requestAnimationFrame(() => window.scrollTo(0, scrollY));
+    setTimeout(() => window.scrollTo(0, scrollY), 60);
+}
+
+function setupNumericInputs() {
+    document.querySelectorAll('.numeric-input').forEach(input => {
+        const allowDecimal = input.classList.contains('decimal-input');
+        input.addEventListener('input', function () {
+            let value = this.value;
+            if (allowDecimal) {
+                // صرف ہندسے اور ایک ڈیسیمل پوائنٹ کی اجازت
+                value = value.replace(/[^0-9.]/g, '');
+                const parts = value.split('.');
+                if (parts.length > 2) {
+                    value = parts[0] + '.' + parts.slice(1).join('');
+                }
+            } else {
+                // صرف ہندسوں کی اجازت
+                value = value.replace(/[^0-9]/g, '');
+            }
+            this.value = value;
+        });
+    });
+}
 ﻿// اسٹرکچرڈ ڈیٹا اسٹوریج کے لیے ایک سادہ اری (اب اسے Local Storage سے لوڈ اور سیو کیا جائے گا)
 let employees = [];
 let savedRecords = {}; // ماہانہ ریکارڈز کو محفوظ کرنے کے لیے
@@ -315,7 +391,12 @@ document.getElementById('add-employee-form').addEventListener('submit', function
 
     const idExists = employees.some(emp => emp.empId === empId);
     if (idExists) {
-        alert("یہ ملازم ID پہلے سے موجود ہے۔ براہ کرم ایک منفرد ID درج کریں۔");
+        showToast("یہ ملازم ID پہلے سے موجود ہے۔ براہ کرم ایک منفرد ID درج کریں۔", 'error');
+        return;
+    }
+
+    if (isNaN(empWorkingDays) || empWorkingDays < 0 || empWorkingDays > 31) {
+        showToast("کام کے دن 0 سے 31 کے درمیان ہونے چاہئیں۔", 'error');
         return;
     }
 
@@ -326,7 +407,7 @@ document.getElementById('add-employee-form').addEventListener('submit', function
 
     console.log('New employee added:', newEmployee); // Debug log: Check gender here
     console.log('Current employees array after adding:', employees); // Debug log: Check full array content
-    alert(`${newEmployee.name} کو کامیابی سے شامل کر دیا گیا ہے!`);
+    showToast(`${newEmployee.name} کو کامیابی سے شامل کر دیا گیا ہے!`, 'success');
     this.reset();
     generateNewEmployeeId(); // Generate a new ID for the next entry
 
@@ -378,6 +459,11 @@ editForm.addEventListener('submit', function(event) {
     const updatedAdvance = parseFloat(document.getElementById('edit-advance').value);
     const updatedPapad = parseFloat(document.getElementById('edit-papad').value);
 
+    if (isNaN(updatedWorkingDays) || updatedWorkingDays < 0 || updatedWorkingDays > 31) {
+        showToast("کام کے دن 0 سے 31 کے درمیان ہونے چاہئیں۔", 'error');
+        return;
+    }
+
     const employeeIndex = employees.findIndex(emp => emp.empId === empIdToUpdate);
 
     if (employeeIndex !== -1) {
@@ -391,12 +477,12 @@ editForm.addEventListener('submit', function(event) {
         employees[employeeIndex].isMonthSalaryFinalized = true; // جب ایڈٹ ہو تو مکمل نشان لگائیں
 
         saveDataToLocalStorage(); 
-        alert(`${employees[employeeIndex].name} کی معلومات کامیابی سے اپ ڈیٹ ہو گئی ہیں۔`);
+        showToast(`${employees[employeeIndex].name} کی معلومات کامیابی سے اپ ڈیٹ ہو گئی ہیں۔`, 'success');
         closeEditModal();
 
-        renderEmployees(employees[employeeIndex].gender);
+        withScrollPreserved(() => renderEmployees(employees[employeeIndex].gender));
     } else {
-        alert("ملازم نہیں ملا۔");
+        showToast("ملازم نہیں ملا۔", 'error');
     }
 });
 
@@ -405,8 +491,8 @@ function deleteEmployee(empId, empName, empGender) {
     if (confirm(`کیا آپ واقعی ${empName} (ID: ${empId}) کو ڈیلیٹ کرنا چاہتے ہیں؟ یہ کارروائی واپس نہیں لی جا سکتی۔`)) {
         employees = employees.filter(emp => emp.empId !== empId);
         saveDataToLocalStorage();
-        alert(`${empName} کو کامیابی سے ڈیلیٹ کر دیا گیا ہے۔`);
-        renderEmployees(empGender); // Re-render the correct gender table
+        showToast(`${empName} کو کامیابی سے ڈیلیٹ کر دیا گیا ہے۔`, 'success');
+        withScrollPreserved(() => renderEmployees(empGender)); // Re-render the correct gender table
     }
 }
 
@@ -488,7 +574,7 @@ function exportTable(tableId, format) {
     const data = getTableDataForExport(tableId);
 
     if (data.length <= 1) { // Only headers are present
-        alert('کوئی ڈیٹا ایکسپورٹ کرنے کے لیے موجود نہیں ہے۔');
+        showToast('کوئی ڈیٹا ایکسپورٹ کرنے کے لیے موجود نہیں ہے۔', 'error');
         return;
     }
 
@@ -550,7 +636,7 @@ function exportTable(tableId, format) {
         mimeType = 'application/msword';
         filename = `${gender}_Salary_Record_${cleanMonthYear}.doc`;
     } else {
-        alert('غلط فائل فارمیٹ۔');
+        showToast('غلط فائل فارمیٹ۔', 'error');
         return;
     }
 
@@ -583,14 +669,14 @@ function handleImportFile(event, gender) {
                 employees = employees.filter(emp => emp.gender !== gender);
                 employees.push(...importedData);
                 saveDataToLocalStorage();
-                alert(`تمام ${gender === 'male' ? 'مرد' : 'خواتین'} ملازمین کا ڈیٹا کامیابی سے اپ ڈیٹ ہو گیا ہے۔`);
+                showToast(`تمام ${gender === 'male' ? 'مرد' : 'خواتین'} ملازمین کا ڈیٹا کامیابی سے اپ ڈیٹ ہو گیا ہے۔`, 'success');
                 renderEmployees(gender);
             } else {
-                alert("امپورٹ کرنے کے لیے کوئی ڈیٹا نہیں ملا یا فارمیٹ غلط ہے۔");
+                showToast("امپورٹ کرنے کے لیے کوئی ڈیٹا نہیں ملا یا فارمیٹ غلط ہے۔", 'error');
             }
         } catch (error) {
             console.error("CSV parsing error:", error);
-            alert("فائل پڑھنے میں مسئلہ ہے۔ براہ کرم یقینی بنائیں کہ یہ ایک درست CSV فائل ہے۔");
+            showToast("فائل پڑھنے میں مسئلہ ہے۔ براہ کرم یقینی بنائیں کہ یہ ایک درست CSV فائل ہے۔", 'error');
         }
     };
     reader.readAsText(file);
@@ -674,7 +760,7 @@ function printTable(tableId) {
 function saveCurrentMonthData() {
     const monthYear = document.getElementById('current-month-year').value;
     if (!monthYear) {
-        alert("براہ کرم مہینہ اور سال منتخب کریں۔");
+        showToast("براہ کرم مہینہ اور سال منتخب کریں۔", 'error');
         return;
     }
 
@@ -696,7 +782,7 @@ function saveCurrentMonthData() {
     // Deep clone the employees array to save a snapshot
     savedRecords[monthYear] = JSON.parse(JSON.stringify(employees));
     saveDataToLocalStorage();
-    alert(`موجودہ مہینے (${monthYear}) کا ڈیٹا کامیابی سے محفوظ ہو گیا ہے۔`);
+    showToast(`موجودہ مہینے (${monthYear}) کا ڈیٹا کامیابی سے محفوظ ہو گیا ہے۔`, 'success');
     renderSavedRecordsList(); // Update the saved records list
 }
 
@@ -727,7 +813,7 @@ function renderSavedRecordsList() {
 // محفوظ شدہ ریکارڈ دیکھنے کا فنکشن
 function viewSavedRecord(monthYear) {
     if (!savedRecords[monthYear]) {
-        alert('یہ ریکارڈ نہیں ملا۔');
+        showToast('یہ ریکارڈ نہیں ملا۔', 'error');
         return;
     }
     
@@ -794,7 +880,7 @@ function deleteSavedRecord(monthYear) {
     if (confirm(`کیا آپ واقعی ${monthYear} کے ریکارڈ کو ڈیلیٹ کرنا چاہتے ہیں؟ یہ کارروائی واپس نہیں لی جا سکتی۔`)) {
         delete savedRecords[monthYear];
         saveDataToLocalStorage();
-        alert(`ماہ ${monthYear} کا ریکارڈ کامیابی سے ڈیلیٹ کر دیا گیا ہے۔`);
+        showToast(`ماہ ${monthYear} کا ریکارڈ کامیابی سے ڈیلیٹ کر دیا گیا ہے۔`, 'success');
         renderSavedRecordsList();
     }
 }
@@ -897,11 +983,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Set the month/year input to the current date on page load
     setCurrentMonthYear();
+
+    // نمبر ان پٹس کو سینیٹائز کرنے کا سیٹ اپ (تمام فارمز کے لیے ایک بار)
+    setupNumericInputs();
 });
 
 function importSavedRecordToMain(monthYear) {
     if (!savedRecords[monthYear]) {
-        alert("ریکارڈ موجود نہیں ہے۔");
+        showToast("ریکارڈ موجود نہیں ہے۔", 'error');
         return;
     }
     const restoredEmployees = savedRecords[monthYear].map(emp => new Employee(
@@ -912,6 +1001,6 @@ function importSavedRecordToMain(monthYear) {
     employees = employees.filter(e => e.gender !== restoredEmployees[0].gender);
     employees = employees.concat(restoredEmployees);
     saveDataToLocalStorage();
-    alert("ڈیٹا کامیابی سے واپس Import کر دیا گیا ہے!");
+    showToast("ڈیٹا کامیابی سے واپس Import کر دیا گیا ہے!", 'success');
     renderEmployees(restoredEmployees[0].gender);
 }
