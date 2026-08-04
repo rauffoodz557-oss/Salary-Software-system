@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ur"> <!-- زبان کو اردو پر سیٹ کیا گیا ہے، dir="rtl" ہٹا دیا گیا ہے -->
 <head>
     <meta charset="UTF-8">
@@ -146,13 +146,13 @@
         <h2>نیا ملازم شامل کریں</h2>
         <form id="add-employee-form">
             <label for="emp-id">ملازم ID:</label>
-            <input type="number" id="emp-id" required>
+            <input type="text" id="emp-id" inputmode="numeric" pattern="[0-9]*" class="numeric-input" required>
 
             <label for="emp-name">نام:</label>
             <input type="text" id="emp-name" required>
 
             <label for="emp-salary">ماہانہ تنخواہ:</label>
-            <input type="number" id="emp-salary" step="0.01" required>
+            <input type="text" id="emp-salary" inputmode="decimal" class="numeric-input decimal-input" required>
 
             <label for="emp-gender">جنس:</label>
             <select id="emp-gender" required>
@@ -161,19 +161,19 @@
             </select>
 
             <label for="emp-working-days">کام کے دن (ماہ میں):</label>
-            <input type="number" id="emp-working-days" min="0" max="31" step="any" required>
+            <input type="text" id="emp-working-days" inputmode="decimal" class="numeric-input decimal-input" required>
             
             <label for="emp-previous-due">سابقہ بنام (اگر کوئی ہے):</label>
-            <input type="number" id="emp-previous-due" step="0.01" value="0">
+            <input type="text" id="emp-previous-due" inputmode="decimal" class="numeric-input decimal-input" value="0">
 
             <label for="emp-overtime">اوور ٹائم (گھنٹے):</label>
-            <input type="number" id="emp-overtime" step="0.01" value="0">
+            <input type="text" id="emp-overtime" inputmode="decimal" class="numeric-input decimal-input" value="0">
 
             <label for="emp-advance">ایڈوانس (اگر کوئی ہے):</label>
-            <input type="number" id="emp-advance" step="0.01" value="0">
+            <input type="text" id="emp-advance" inputmode="decimal" class="numeric-input decimal-input" value="0">
 
             <label for="emp-papad">پاپڑ کی کٹوتی (اگر کوئی ہے):</label>
-            <input type="number" id="emp-papad" step="0.01" value="0">
+            <input type="text" id="emp-papad" inputmode="decimal" class="numeric-input decimal-input" value="0">
 
             <button type="submit">ملازم شامل کریں</button>
         </form>
@@ -198,22 +198,22 @@
                 <input type="text" id="edit-emp-name">
 
                 <label for="edit-working-days">کام کے دن (ماہ میں):</label>
-                <input type="number" id="edit-working-days" min="0" max="31" step="any" required>
+                <input type="text" id="edit-working-days" inputmode="decimal" class="numeric-input decimal-input" required>
                 
                 <label for="edit-salary">ماہانہ تنخواہ:</label>
-                <input type="number" id="edit-salary" step="0.01" required>
+                <input type="text" id="edit-salary" inputmode="decimal" class="numeric-input decimal-input" required>
 
                 <label for="edit-overtime">اوور ٹائم (گھنٹے):</label>
-                <input type="number" id="edit-overtime" step="0.01" value="0">
+                <input type="text" id="edit-overtime" inputmode="decimal" class="numeric-input decimal-input" value="0">
 
                 <label for="edit-previous-due">سابقہ بنام (اگر کوئی ہے):</label>
-                <input type="number" id="edit-previous-due" step="0.01" value="0">
+                <input type="text" id="edit-previous-due" inputmode="decimal" class="numeric-input decimal-input" value="0">
 
                 <label for="edit-advance">ایڈوانس (اگر کوئی ہے):</label>
-                <input type="number" id="edit-advance" step="0.01" value="0">
+                <input type="text" id="edit-advance" inputmode="decimal" class="numeric-input decimal-input" value="0">
 
                 <label for="edit-papad">پاپڑ کی کٹوتی (اگر کوئی ہے):</label>
-                <input type="number" id="edit-papad" step="0.01" value="0">
+                <input type="text" id="edit-papad" inputmode="decimal" class="numeric-input decimal-input" value="0">
 
                 <button type="submit">معلومات اپ ڈیٹ کریں</button>
             </form>
@@ -221,7 +221,15 @@
     </div>
 
     <div class="footer">
-        <p>Developer by Areeb Afzal</p>
+        <p>
+            Developer by Areeb Afzal &nbsp;|&nbsp; Contact: +92 306 3741745
+            <a href="https://wa.me/923063741745" target="_blank" rel="noopener noreferrer" class="whatsapp-link" title="WhatsApp پر رابطہ کریں">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="20" height="20" fill="currentColor">
+                    <path d="M16.001 3C9.373 3 4 8.373 4 15c0 2.386.699 4.607 1.902 6.474L4 29l7.72-1.867A11.94 11.94 0 0 0 16.001 27C22.629 27 28 21.627 28 15S22.629 3 16.001 3zm0 21.75c-1.99 0-3.845-.58-5.406-1.579l-.388-.243-4.583 1.108 1.128-4.464-.253-.399A9.71 9.71 0 0 1 5.25 15c0-5.936 4.815-10.75 10.751-10.75S26.75 9.064 26.75 15 21.937 24.75 16.001 24.75zm5.63-8.037c-.309-.155-1.828-.902-2.11-1.005-.283-.103-.489-.155-.695.155-.206.31-.797 1.005-.977 1.211-.18.207-.36.232-.669.078-.309-.155-1.305-.481-2.486-1.535-.919-.819-1.539-1.831-1.719-2.14-.18-.31-.019-.477.136-.631.14-.14.309-.362.463-.543.155-.181.206-.31.309-.516.103-.207.052-.387-.026-.542-.078-.155-.695-1.676-.953-2.294-.251-.603-.506-.522-.695-.532l-.593-.01c-.206 0-.542.078-.826.387-.283.31-1.08 1.056-1.08 2.577s1.106 2.99 1.26 3.196c.155.207 2.177 3.326 5.276 4.664.737.318 1.312.508 1.76.65.739.235 1.412.202 1.943.123.593-.089 1.828-.748 2.086-1.47.258-.723.258-1.343.18-1.47-.077-.129-.283-.207-.593-.362z"/>
+                </svg>
+                <span>WhatsApp</span>
+            </a>
+        </p>
     </div>
 
     <script src="java.js"></script>
